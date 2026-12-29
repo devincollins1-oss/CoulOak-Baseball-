@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'couloak-v3';
+const CACHE_VERSION = 'couloak-v4';
 
 const APP_SHELL = [
   './',
