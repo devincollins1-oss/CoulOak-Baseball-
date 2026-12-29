@@ -1,6 +1,6 @@
 {
-  "name": "Brain Fitness Coach Development OS",
-  "short_name": "Brain Fitness",
+  "name": "CoachOp Development OS",
+  "short_name": "CoachOp",
   "description": "Coaching, focus signals, and video for athletes, coaches, and parents.",
   "start_url": "./index.html",
   "scope": "./",
