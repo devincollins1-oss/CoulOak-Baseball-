@@ -119,6 +119,11 @@
     background: #fff; border: 1px solid var(--line); border-radius: 18px;
     padding: 32px; display: flex; flex-direction: column; gap: 16px;
   }
+  .card-shot {
+    width: 100%; border-radius: 12px; border: 1px solid var(--line);
+    object-fit: contain; aspect-ratio: 16 / 9; background: #eef1f5;
+  }
+  .card-shot-product { object-fit: contain; aspect-ratio: 4 / 3; padding: 14px; }
   .card .tag {
     align-self: flex-start; font-family: var(--font-display); font-size: 12px;
     letter-spacing: 0.1em; padding: 5px 12px; border-radius: 999px;
@@ -152,6 +157,13 @@
   }
   .step h4 { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.04em; color: #f4f1ea; text-transform: uppercase; }
   .step p { font-size: 14.5px; color: #aebdcb; margin-top: 8px; line-height: 1.5; }
+
+  /* ---------- Team photo ---------- */
+  .team-photo {
+    margin-top: 64px; border-radius: 22px; overflow: hidden;
+    max-height: 420px;
+  }
+  .team-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 
   /* ---------- Quote ---------- */
   .quote-block {
@@ -267,6 +279,7 @@
 
     <div class="pair">
       <div class="card">
+        <img class="card-shot" src="images/coachop-focus-queue.webp" alt="CoachOp's Focus Queue screen, showing high-priority, watch-list, and on-track player counts, team-wide focus areas, and a coaching insight callout">
         <span class="tag tag-coachop">SOFTWARE</span>
         <h3>CoachOp Development OS</h3>
         <div class="price">Pricing during pilot &mdash; <span>ask us</span></div>
@@ -279,6 +292,7 @@
         </ul>
       </div>
       <div class="card">
+        <img class="card-shot card-shot-product" src="images/goal-tablet-blue.webp" alt="A blue Goal Tablet board with a dry-erase mirror, marker, customizable team logo area, and goal fields for today, this week, and this month">
         <span class="tag tag-goaltablet">HARDWARE</span>
         <h3>Goal Tablet</h3>
         <div class="price">$50 <span>per tablet &middot; volume discounts for teams</span></div>
@@ -320,6 +334,10 @@
           <p>Did I do it? What worked? What do I repeat or adjust next time?</p>
         </div>
       </div>
+    </div>
+
+    <div class="team-photo">
+      <img src="images/women-coach-team.webp" alt="A coach speaking with a group of young athletes in a locker room, Goal Tablets mounted on the lockers behind them">
     </div>
 
     <div class="quote-block">
