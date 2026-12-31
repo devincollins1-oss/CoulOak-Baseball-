@@ -439,3 +439,29 @@ create policy "Parents send messages for their linked player"
     sender_role = 'parent'
     and player_id in (select linked_player_ids())
   );
+
+-- interest_signups: a public lead-capture table for the marketing landing
+-- page (interest.html), unrelated to the coaching app's own accounts -
+-- anyone can submit without ever signing in, but only the team
+-- (coach/admin) can read what's been submitted.
+create table interest_signups (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  role text not null check (role in ('coach', 'parent', 'athlete', 'organization', 'other')),
+  team_or_org text,
+  group_size int,
+  interested_in text not null check (interested_in in ('coachop', 'goaltablet', 'both')),
+  notes text,
+  created_at timestamptz not null default now()
+);
+
+alter table interest_signups enable row level security;
+
+create policy "Anyone can submit interest"
+  on interest_signups for insert
+  with check (true);
+
+create policy "Coaches view interest signups"
+  on interest_signups for select
+  using (is_coach());

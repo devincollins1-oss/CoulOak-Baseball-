@@ -123,6 +123,38 @@ create policy "Invited users view their own coach invite"
 update profiles set role = 'admin' where role = 'coach';
 ```
 
+**Round: interest.html lead-capture page**
+
+A public landing page (`interest.html`, unrelated to the coaching app
+itself) that lets anyone submit interest in CoachOp/Goal Tablet
+without signing in anywhere. Needs its own table:
+
+```sql
+create table interest_signups (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  role text not null check (role in ('coach', 'parent', 'athlete', 'organization', 'other')),
+  team_or_org text,
+  group_size int,
+  interested_in text not null check (interested_in in ('coachop', 'goaltablet', 'both')),
+  notes text,
+  created_at timestamptz not null default now()
+);
+
+alter table interest_signups enable row level security;
+
+create policy "Anyone can submit interest"
+  on interest_signups for insert
+  with check (true);
+
+create policy "Coaches view interest signups"
+  on interest_signups for select
+  using (is_coach());
+```
+
+Check submissions anytime in the Supabase Table Editor, or as a signed-in coach/admin via `select * from interest_signups order by created_at desc` in the SQL Editor.
+
 ## What this sets up
 
 - `players`, `focus_signals`, `videos`, `video_comments`,
