@@ -153,6 +153,37 @@ create policy "Coaches view interest signups"
   using (is_coach());
 ```
 
+**Round: working contact form**
+
+The "Not ready to order?" section on the landing page used a plain
+`mailto:` link, which needs a mail app configured on the visitor's
+device to work at all. Replaced it with a real form, same
+public-insert/coach-only-read pattern as `interest_signups`:
+
+```sql
+create table contact_messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  message text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table contact_messages enable row level security;
+
+create policy "Anyone can send a contact message"
+  on contact_messages for insert
+  with check (true);
+
+create policy "Coaches view contact messages"
+  on contact_messages for select
+  using (is_coach());
+```
+
+Check messages anytime in the Supabase Table Editor, or via
+`select * from contact_messages order by created_at desc` in the SQL
+Editor as a signed-in coach/admin.
+
 Check submissions anytime in the Supabase Table Editor, or as a signed-in coach/admin via `select * from interest_signups order by created_at desc` in the SQL Editor.
 
 ## What this sets up
