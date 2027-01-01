@@ -607,7 +607,34 @@
     <div class="kicker" style="text-align:center;">START A CONVERSATION</div>
     <h2>NOT READY TO ORDER?</h2>
     <p class="lead" style="margin-left: auto; margin-right: auto;">Ask about your sport, team use, home use, shipping, or a club order &mdash; for either product, we'll follow up by email.</p>
-    <p style="margin-top: 18px;"><a href="mailto:devincollins1@gmail.com" class="btn-link">devincollins1@gmail.com</a></p>
+
+    <div class="order-card" style="max-width: 520px; margin: 32px auto 0; text-align: left;">
+      <form id="contactForm" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="c-name">Name *</label>
+            <input type="text" id="c-name" required autocomplete="name">
+          </div>
+          <div class="field full">
+            <label for="c-email">Email *</label>
+            <input type="email" id="c-email" required autocomplete="email">
+          </div>
+          <div class="field full">
+            <label for="c-message">Message *</label>
+            <textarea id="c-message" required placeholder="Your sport, team size, shipping question, anything else..."></textarea>
+          </div>
+        </div>
+        <button type="submit" id="contactSubmitBtn" class="btn btn-green" style="margin-top: 20px; width: 100%;">Send message</button>
+        <div id="contactStatus" role="status"></div>
+        <p class="fine-print">We'll only use this to answer your question and follow up about CoachOp or Goal Tablet.</p>
+      </form>
+
+      <div class="success-state" id="contactSuccess" style="display:none;">
+        <div class="check">&#10003;</div>
+        <h3 style="font-size: 18px;">MESSAGE SENT</h3>
+        <p class="tagline">Thanks &mdash; we'll follow up by email.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -659,7 +686,7 @@
     <div class="footer-links">
       <a href="#story">Why I built this</a>
       <a href="https://goaltablet.com/privacy">Privacy</a>
-      <a href="mailto:devincollins1@gmail.com">Contact</a>
+      <a href="#question">Contact</a>
     </div>
     <div class="patent-notice">Patent Pending</div>
   </div>
@@ -714,6 +741,41 @@
 
     form.style.display = 'none';
     document.getElementById('successState').style.display = 'block';
+  });
+
+  const contactForm = document.getElementById('contactForm');
+  const contactStatusEl = document.getElementById('contactStatus');
+  const contactSubmitBtn = document.getElementById('contactSubmitBtn');
+
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('c-name').value.trim();
+    const email = document.getElementById('c-email').value.trim();
+    const message = document.getElementById('c-message').value.trim();
+
+    if (!name || !email || !message) {
+      contactStatusEl.textContent = 'Please fill in your name, email, and message.';
+      contactStatusEl.className = 'error';
+      return;
+    }
+
+    contactSubmitBtn.disabled = true;
+    contactStatusEl.textContent = 'Sending...';
+    contactStatusEl.className = '';
+
+    const { error } = await supabaseClient.from('contact_messages').insert({ name, email, message });
+
+    if (error) {
+      console.error('Could not send contact message:', error);
+      contactStatusEl.textContent = "Something went wrong - please try again in a moment.";
+      contactStatusEl.className = 'error';
+      contactSubmitBtn.disabled = false;
+      return;
+    }
+
+    contactForm.style.display = 'none';
+    document.getElementById('contactSuccess').style.display = 'block';
   });
 </script>
 

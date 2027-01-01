@@ -465,3 +465,25 @@ create policy "Anyone can submit interest"
 create policy "Coaches view interest signups"
   on interest_signups for select
   using (is_coach());
+
+-- contact_messages: the "Not ready to order?" form on the marketing
+-- landing page. Same public-insert/coach-only-read pattern as
+-- interest_signups - anyone can send a message without signing in,
+-- only the team can read them back.
+create table contact_messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  message text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table contact_messages enable row level security;
+
+create policy "Anyone can send a contact message"
+  on contact_messages for insert
+  with check (true);
+
+create policy "Coaches view contact messages"
+  on contact_messages for select
+  using (is_coach());
