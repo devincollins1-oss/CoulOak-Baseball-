@@ -1,8 +1,13 @@
-const CACHE_VERSION = 'couloak-v4';
+const CACHE_VERSION = 'couloak-v5';
 
+// './' and './index.html' are now the public marketing/landing page
+// (coachop.ai's home page) - './app.html' is the actual coaching app,
+// reachable via its "Log In" link and what the installed PWA opens to
+// (see manifest.json's start_url).
 const APP_SHELL = [
   './',
   './index.html',
+  './app.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -24,8 +29,8 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first for the page itself (index.html / navigations), falling
-// back to the cache only when offline. The app shell used to be
+// Network-first for the pages themselves (index.html, app.html, and any
+// navigation), falling back to the cache only when offline. The app shell used to be
 // cache-first with a manually-bumped CACHE_VERSION as the only way to
 // invalidate it - that's exactly the kind of step that's easy to forget
 // (it was, for every release since this file was written), leaving
@@ -39,7 +44,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  const isPage = event.request.mode === 'navigate' || event.request.url.endsWith('/index.html');
+  const isPage = event.request.mode === 'navigate'
+    || event.request.url.endsWith('/index.html')
+    || event.request.url.endsWith('/app.html');
 
   if (isPage) {
     event.respondWith(

@@ -2,7 +2,7 @@
   "name": "CoachOp Development OS",
   "short_name": "CoachOp",
   "description": "Coaching, focus signals, and video for athletes, coaches, and parents.",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f7fa",
