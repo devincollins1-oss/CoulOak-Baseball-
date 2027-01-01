@@ -4,438 +4,653 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CoachOp + Goal Tablet</title>
-<meta name="description" content="A development platform and a physical goal board, sold together. See where to focus, then give athletes a visible cue to carry it into play.">
+<meta name="description" content="Train the mind. Elevate the athlete. CoachOp Development OS tracks the data side of coaching; Goal Tablet puts the athlete's next action in sight. Sold together from Brain Fitness Coach.">
 <link rel="icon" href="icons/favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <style>
   :root {
-    --navy: #0f1b2d;
-    --navy-deep: #0a131f;
-    --electric: #3ad6ff;
-    --electric-dim: #1f94b8;
-    --paper: #f4f1ea;
-    --ink: #13202f;
-    --ink-soft: #4a5a6b;
-    --line: #dcd6c8;
-    --good: #35c37a;
-    --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
-    --font-body: 'Source Sans 3', system-ui, sans-serif;
-    /* layout: dark hero, paper-colored body sections, one shared electric accent */
+    --navy: #0b1736;
+    --navy-soft: #13234a;
+    --green: #7ee897;
+    --green-ink: #0b1736;
+    --paper: #ffffff;
+    --tint: #eaf5ff;
+    --ink: #0b1736;
+    --ink-soft: #4c5b72;
+    --line: #dde6f0;
+    --font-display: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+    --font-body: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    /* layout mirrors goaltablet.com: dark navy hero/callouts, white and
+       light-blue alternating sections, condensed bold display type,
+       a single green accent for every primary action */
   }
 
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: var(--font-body);
-    background: var(--paper);
-    color: var(--ink);
-    -webkit-font-smoothing: antialiased;
-  }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
   img { max-width: 100%; display: block; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-  h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; text-wrap: balance; letter-spacing: 0.01em; margin: 0; }
   a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; text-wrap: balance; margin: 0; color: var(--ink); }
+  section { padding: 84px 0; }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(11,23,54,0.95);
+    backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .navlogo { font-family: var(--font-display); font-weight: 900; color: #f4f8fc; font-size: 15px; letter-spacing: 0.04em; text-decoration: none; }
+  .navlogo span { color: var(--green); }
+  .navlinks { display: flex; align-items: center; gap: 26px; }
+  .navlinks a { color: #c6d3e6; font-size: 14px; font-weight: 700; text-decoration: none; }
+  .navlinks a:hover { color: #fff; }
+  .navlinks .btn-green { padding: 9px 18px; }
+  @media (max-width: 760px) { .navlinks a:not(.btn-green) { display: none; } }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-block; font-family: var(--font-body); font-weight: 700; font-size: 15px;
+    padding: 13px 26px; border-radius: 8px; border: none; cursor: pointer; text-decoration: none;
+  }
+  .btn-green { background: var(--green); color: var(--green-ink); }
+  .btn-green:hover { background: #95edae; }
+  .btn-outline { background: transparent; color: #f4f8fc; border: 1px solid rgba(244,248,252,0.35); }
+  .btn-outline:hover { border-color: #f4f8fc; }
+  .btn-link { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 
   /* ---------- Hero ---------- */
-  .hero {
-    background: radial-gradient(ellipse 120% 80% at 50% -10%, #16283f 0%, var(--navy) 55%, var(--navy-deep) 100%);
-    color: #f4f1ea;
-    padding: 72px 0 90px;
-    position: relative;
-    overflow: hidden;
+  .hero { background: var(--navy); color: #f4f8fc; padding: 70px 0 90px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 50px; align-items: center; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
+  .eyebrow-tag {
+    display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display);
+    font-size: 13px; letter-spacing: 0.08em; color: var(--green); border: 1px solid rgba(126,232,151,0.35);
+    background: rgba(126,232,151,0.08); padding: 6px 14px; border-radius: 999px; margin-bottom: 20px;
   }
-  .hero::after {
-    content: "";
-    position: absolute;
-    left: 50%; top: 38%;
-    width: 900px; height: 900px;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(58,214,255,0.14) 0%, rgba(58,214,255,0) 65%);
-    pointer-events: none;
-  }
-  .brandrow {
-    display: flex; align-items: center; justify-content: space-between;
-    font-family: var(--font-display); font-size: 15px; letter-spacing: 0.08em;
-    text-transform: uppercase; color: #9fb3c8; margin-bottom: 56px; position: relative; z-index: 1;
-  }
-  .brandrow strong { color: #f4f1ea; }
-  .brandrow-right { display: flex; align-items: center; gap: 22px; }
-  .login-link {
-    font-family: var(--font-body); font-size: 13px; font-weight: 700;
-    letter-spacing: 0.02em; text-transform: none; color: #f4f1ea;
-    border: 1px solid rgba(244,241,234,0.35); padding: 7px 16px;
-    border-radius: 999px; text-decoration: none;
-  }
-  .login-link:hover { border-color: #f4f1ea; background: rgba(244,241,234,0.08); }
-  .hero-inner { position: relative; z-index: 1; text-align: center; }
-  .kicker {
-    font-family: var(--font-display); font-size: 16px; letter-spacing: 0.18em;
-    color: var(--electric); margin-bottom: 18px;
-  }
-  .hero h1 {
-    font-size: clamp(44px, 8vw, 92px);
-    line-height: 0.96;
-    color: #f4f1ea;
-  }
-  .hero h1 .mirror-line {
-    position: relative;
-    display: inline-block;
-  }
-  .hero h1 .echo {
-    display: block;
-    color: var(--electric);
-    transform: scaleY(-1);
-    opacity: 0.22;
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 75%);
-            mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 75%);
-    margin-top: -6px;
-    user-select: none;
-    aria-hidden: true;
-  }
-  .hero p.sub {
-    max-width: 620px; margin: 28px auto 0;
-    font-size: 19px; line-height: 1.6; color: #c9d4de;
-  }
-  .hero-ctas { margin-top: 38px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .btn {
-    font-family: var(--font-body); font-weight: 700; font-size: 16px;
-    padding: 14px 28px; border-radius: 999px; border: none; cursor: pointer;
-    text-decoration: none; display: inline-block;
-  }
-  .btn-electric { background: var(--electric); color: var(--navy-deep); }
-  .btn-electric:hover { background: #63e1ff; }
-  .btn-ghost { background: transparent; color: #f4f1ea; border: 1px solid rgba(244,241,234,0.35); }
-  .btn-ghost:hover { border-color: #f4f1ea; }
+  .hero h1 { font-size: clamp(38px, 5vw, 58px); line-height: 1.02; color: #f4f8fc; }
+  .hero h1 .accent { color: var(--green); }
+  .hero p.sub { font-size: 17px; line-height: 1.6; color: #c6d3e6; margin-top: 22px; max-width: 520px; }
+  .hero-ctas { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .hero-ctas .btn-link { color: #c6d3e6; text-decoration-color: rgba(198,211,230,0.5); }
+  .hero-foot-links { margin-top: 18px; display: flex; gap: 20px; font-size: 13.5px; }
+  .hero-foot-links a { color: #8fa2bb; text-decoration: none; }
+  .hero-foot-links a:hover { color: #c6d3e6; }
+  .hero-image { border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
 
-  /* ---------- Section scaffolding ---------- */
-  section { padding: 76px 0; }
-  .section-head { max-width: 640px; margin: 0 auto 48px; text-align: center; }
-  .section-head .eyebrow {
-    font-family: var(--font-display); font-size: 14px; letter-spacing: 0.16em;
-    color: var(--electric-dim); margin-bottom: 10px;
-  }
-  .section-head h2 { font-size: clamp(30px, 4vw, 44px); color: var(--ink); }
-  .section-head p { font-size: 17px; line-height: 1.6; color: var(--ink-soft); margin-top: 14px; }
+  /* ---------- Section heads ---------- */
+  .kicker { font-family: var(--font-display); font-size: 13px; letter-spacing: 0.14em; color: var(--ink-soft); margin-bottom: 10px; }
+  .kicker.on-dark { color: #9fb3c8; }
+  .section-head h2 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.08; }
+  .section-head p.lead { font-size: 16.5px; line-height: 1.6; color: var(--ink-soft); margin-top: 16px; max-width: 640px; }
 
-  /* ---------- Pair cards ---------- */
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
-  .card {
-    background: #fff; border: 1px solid var(--line); border-radius: 18px;
-    padding: 32px; display: flex; flex-direction: column; gap: 16px;
-  }
-  .card-shot {
-    width: 100%; border-radius: 12px; border: 1px solid var(--line);
-    object-fit: contain; aspect-ratio: 16 / 9; background: #eef1f5;
-  }
-  .card-shot-product { object-fit: contain; aspect-ratio: 4 / 3; padding: 14px; }
-  .card .tag {
-    align-self: flex-start; font-family: var(--font-display); font-size: 12px;
-    letter-spacing: 0.1em; padding: 5px 12px; border-radius: 999px;
-  }
-  .tag-coachop { background: #e7f0ff; color: #1f5fb8; }
-  .tag-goaltablet { background: #ffe9d6; color: #b85c1f; }
-  .card h3 { font-size: 26px; color: var(--ink); }
-  .card .price { font-family: var(--font-display); font-size: 22px; color: var(--ink); }
-  .card .price span { font-size: 14px; font-family: var(--font-body); font-weight: 600; color: var(--ink-soft); }
-  .card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-  .card li { font-size: 15.5px; line-height: 1.5; color: var(--ink-soft); display: flex; gap: 10px; }
-  .card li::before { content: "→"; color: var(--electric-dim); font-weight: 700; flex-shrink: 0; }
+  .section-tint { background: var(--tint); }
+  .section-navy { background: var(--navy); color: #f4f8fc; }
+  .section-navy h2, .section-navy h3, .section-navy h4 { color: #f4f8fc; }
+  .section-navy p { color: #c6d3e6; }
 
-  /* ---------- Routine strip ---------- */
-  .routine {
-    background: var(--navy); color: #f4f1ea; border-radius: 22px;
-    padding: 48px 32px; margin-top: 64px;
+  /* ---------- Routine steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+  .step .stepnum { font-family: var(--font-display); font-weight: 900; font-size: 34px; color: var(--line); }
+  .step h3 { font-size: 19px; margin-top: 10px; }
+  .step p { font-size: 15px; line-height: 1.55; color: var(--ink-soft); margin-top: 10px; }
+  .routine-note {
+    margin-top: 28px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--green);
+    border-radius: 0 10px 10px 0; padding: 18px 22px; font-size: 15px; line-height: 1.6; color: var(--ink-soft);
   }
-  .routine-head { text-align: center; max-width: 560px; margin: 0 auto 38px; }
-  .routine-head .eyebrow { color: var(--electric); font-family: var(--font-display); font-size: 14px; letter-spacing: 0.16em; margin-bottom: 10px; }
-  .routine-head h2 { font-size: clamp(26px, 3.6vw, 36px); }
-  .routine-head p { color: #c9d4de; margin-top: 12px; font-size: 16px; line-height: 1.6; }
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-  @media (max-width: 760px) { .steps { grid-template-columns: 1fr 1fr; } }
-  .step { text-align: center; }
-  .step .num {
-    width: 44px; height: 44px; border-radius: 50%; background: rgba(58,214,255,0.12);
-    border: 1px solid rgba(58,214,255,0.4); color: var(--electric);
-    display: grid; place-items: center; font-family: var(--font-display); font-size: 18px;
-    margin: 0 auto 14px;
-  }
-  .step h4 { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.04em; color: #f4f1ea; text-transform: uppercase; }
-  .step p { font-size: 14.5px; color: #aebdcb; margin-top: 8px; line-height: 1.5; }
+  .routine-note strong { color: var(--ink); }
 
-  /* ---------- Team photo ---------- */
-  .team-photo {
-    margin-top: 64px; border-radius: 22px; overflow: hidden;
-    max-height: 420px;
-  }
-  .team-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  /* ---------- Two-col generic ---------- */
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 860px) { .twocol { grid-template-columns: 1fr; } }
 
-  /* ---------- Quote ---------- */
-  .quote-block {
-    max-width: 720px; margin: 70px auto 0; text-align: center;
-  }
-  .quote-block blockquote {
-    font-family: var(--font-display); font-size: clamp(22px, 3vw, 30px);
-    line-height: 1.3; color: var(--ink); margin: 0;
-  }
-  .quote-block cite { display: block; margin-top: 16px; font-style: normal; font-size: 14px; color: var(--ink-soft); }
+  /* ---------- Team math card ---------- */
+  .math-card { background: var(--navy-soft); border-radius: 18px; padding: 30px; color: #f4f8fc; }
+  .math-card .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--green); margin-bottom: 16px; }
+  .math-card ul { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .math-card li { font-size: 14.5px; color: #c6d3e6; display: flex; gap: 10px; }
+  .math-card li::before { content: "✓"; color: var(--green); font-weight: 900; flex-shrink: 0; }
+  .math-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+  .math-stats div { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 14px 8px; text-align: center; }
+  .math-stats .num { font-family: var(--font-display); font-size: 24px; font-weight: 900; color: #f4f8fc; }
+  .math-stats .lbl { font-size: 10.5px; letter-spacing: 0.06em; color: #9fb3c8; margin-top: 2px; }
 
-  /* ---------- Sports strip ---------- */
-  .sports {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
-    margin-top: 28px;
-  }
-  .sports span {
-    font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
-    padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft);
-  }
+  /* ---------- Product callout (dark) ---------- */
+  .product-demo { background: var(--navy-soft); border-radius: 16px; padding: 26px; margin-top: 18px; }
+  .product-demo .tag { font-size: 12px; font-weight: 700; color: var(--green); letter-spacing: 0.08em; margin-bottom: 14px; }
+  .filled-row { background: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  .filled-row .flbl { font-size: 11px; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.04em; }
+  .filled-row .fval { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 3px; }
+  .dims-card { display: flex; align-items: center; gap: 28px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-top: 22px; }
+  @media (max-width: 560px) { .dims-card { flex-direction: column; } }
+  .dims-card img { width: 180px; flex-shrink: 0; }
+  .dims-stats { display: flex; gap: 28px; margin-top: 14px; }
+  .dims-stats .num { font-family: var(--font-display); font-size: 26px; font-weight: 900; }
+  .dims-stats .lbl { font-size: 11px; color: var(--ink-soft); letter-spacing: 0.04em; }
 
-  /* ---------- Form ---------- */
-  .form-section { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .form-card {
-    max-width: 640px; margin: 0 auto; background: var(--paper);
-    border: 1px solid var(--line); border-radius: 20px; padding: 40px;
-  }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
-  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+  /* ---------- Mirror moments ---------- */
+  .moments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 40px; }
+  @media (max-width: 760px) { .moments { grid-template-columns: 1fr; } }
+  .moment { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 22px; }
+  .moment h4 { font-size: 13px; letter-spacing: 0.08em; color: var(--green); }
+  .moment p { font-size: 14.5px; margin-top: 10px; }
+
+  /* ---------- Skills grid ---------- */
+  .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 44px; }
+  @media (max-width: 760px) { .skills { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .skills { grid-template-columns: 1fr; } }
+  .skill h3 { font-size: 16px; }
+  .skill p { font-size: 14px; color: var(--ink-soft); margin-top: 8px; line-height: 1.5; }
+
+  /* ---------- Founder note ---------- */
+  .founder p { font-size: 16px; line-height: 1.7; color: var(--ink-soft); margin-top: 18px; max-width: 760px; }
+  .founder .signoff { margin-top: 22px; font-weight: 700; color: var(--ink); font-size: 14.5px; }
+
+  /* ---------- Three starting points ---------- */
+  .starts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 44px; }
+  @media (max-width: 860px) { .starts { grid-template-columns: 1fr; } }
+  .start-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+  .start-card h3 { font-size: 16px; letter-spacing: 0.02em; }
+  .start-card p { font-size: 14.5px; color: var(--ink-soft); margin-top: 10px; line-height: 1.55; }
+  .start-card .btn-link { display: inline-block; margin-top: 14px; font-size: 14px; }
+
+  /* ---------- Parents photos ---------- */
+  .parent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+  @media (max-width: 760px) { .parent-grid { grid-template-columns: 1fr; } }
+  .parent-card img { border-radius: 14px; aspect-ratio: 4/3; object-fit: cover; }
+  .parent-card h3 { font-size: 16px; margin-top: 14px; }
+  .parent-card p { font-size: 14.5px; color: var(--ink-soft); margin-top: 8px; line-height: 1.55; }
+
+  /* ---------- Women's teams ---------- */
+  .women-photo { border-radius: 16px; overflow: hidden; }
+  .women-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-top: 28px; }
+  @media (max-width: 560px) { .women-stats { grid-template-columns: 1fr; } }
+  .women-stats h3 { font-size: 14px; letter-spacing: 0.06em; color: var(--ink-soft); }
+  .women-stats p { font-size: 14px; color: var(--ink-soft); margin-top: 6px; line-height: 1.5; }
+
+  /* ---------- Order / form ---------- */
+  .order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 860px) { .order-grid { grid-template-columns: 1fr; } }
+  .order-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 32px; }
+  .order-card h3 { font-size: 20px; }
+  .order-card .tagline { font-size: 14.5px; color: var(--ink-soft); margin-top: 8px; line-height: 1.55; }
+  .order-card.goal { background: var(--navy); color: #f4f8fc; border: none; }
+  .order-card.goal h3 { color: #f4f8fc; }
+  .order-card.goal .tagline { color: #c6d3e6; }
+  .order-card .btn { margin-top: 20px; width: 100%; text-align: center; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+  @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
   .field { display: flex; flex-direction: column; gap: 6px; }
   .field.full { grid-column: 1 / -1; }
-  .field label { font-size: 13px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+  .field label { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em; }
   .field input, .field select, .field textarea {
-    font-family: var(--font-body); font-size: 15.5px; padding: 11px 13px;
-    border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+    font-family: var(--font-body); font-size: 15px; padding: 11px 12px; border: 1px solid var(--line);
+    border-radius: 8px; background: #fff; color: var(--ink);
   }
-  .field input:focus, .field select:focus, .field textarea:focus {
-    outline: 2px solid var(--electric-dim); outline-offset: 1px;
-  }
-  .field textarea { resize: vertical; min-height: 70px; font-family: var(--font-body); }
-  .radio-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+  .field textarea { resize: vertical; min-height: 64px; }
+  .radio-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .radio-row label {
-    display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 600;
-    color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px;
-    padding: 9px 16px; cursor: pointer; text-transform: none; letter-spacing: 0;
+    display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer;
+    text-transform: none; letter-spacing: 0;
   }
-  .radio-row input { width: 16px; height: 16px; margin: 0; }
-  .submit-row { margin-top: 26px; }
-  #submitBtn {
-    width: 100%; background: var(--navy); color: #f4f1ea; font-family: var(--font-body);
-    font-weight: 700; font-size: 16px; padding: 15px; border: none; border-radius: 12px; cursor: pointer;
-  }
-  #submitBtn:hover { background: #16283f; }
-  #submitBtn:disabled { opacity: 0.6; cursor: wait; }
-  #formStatus { margin-top: 14px; font-size: 14.5px; text-align: center; min-height: 20px; }
-  #formStatus.error { color: #c0392b; }
-  #formStatus.ok { color: var(--good); font-weight: 700; }
-  .success-state { text-align: center; padding: 10px 0; }
+  .radio-row input { width: 15px; height: 15px; margin: 0; }
+  #formStatus { margin-top: 12px; font-size: 14px; min-height: 18px; }
+  #formStatus.error { color: #d94f4f; }
+  #formStatus.ok { color: var(--green); font-weight: 700; }
+  .fine-print { font-size: 12.5px; color: var(--ink-soft); margin-top: 14px; }
+  .success-state { text-align: center; padding: 8px 0; }
   .success-state .check {
-    width: 56px; height: 56px; border-radius: 50%; background: rgba(53,195,122,0.12);
-    border: 2px solid var(--good); color: var(--good); display: grid; place-items: center;
-    margin: 0 auto 18px; font-size: 26px;
+    width: 48px; height: 48px; border-radius: 50%; background: rgba(126,232,151,0.15);
+    border: 2px solid var(--green); color: var(--green); display: grid; place-items: center;
+    margin: 0 auto 14px; font-size: 22px;
   }
-  .success-state h3 { font-size: 22px; color: var(--ink); margin-bottom: 8px; }
-  .success-state p { color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
-  .fine-print { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: 16px; }
+
+  /* ---------- FAQ ---------- */
+  .faq-item { border-bottom: 1px solid var(--line); padding: 20px 0; }
+  .faq-item summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    font-size: 16.5px; font-weight: 700; color: var(--ink); gap: 16px;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary .plus { font-family: var(--font-display); font-size: 22px; color: var(--ink-soft); flex-shrink: 0; transition: transform 0.15s; }
+  .faq-item[open] summary .plus { transform: rotate(45deg); }
+  .faq-item p { font-size: 15px; color: var(--ink-soft); line-height: 1.6; margin-top: 14px; }
 
   /* ---------- Footer ---------- */
-  footer { background: var(--navy-deep); color: #8396a8; padding: 36px 0; font-size: 13.5px; text-align: center; }
-  footer strong { color: #c9d4de; }
-  .patent-notice { margin-top: 10px; font-size: 12px; color: #5f7487; letter-spacing: 0.02em; }
+  footer { background: var(--navy); color: #8fa2bb; padding: 40px 0; font-size: 13.5px; }
+  footer .wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  footer a { color: #8fa2bb; text-decoration: none; }
+  footer a:hover { color: #c6d3e6; }
+  .footer-links { display: flex; gap: 20px; }
+  .patent-notice { font-size: 12px; color: #5f7487; }
 </style>
 </head>
 <body>
 
+<nav>
+  <div class="wrap">
+    <a href="#" class="navlogo">COACHOP <span>&times;</span> GOAL TABLET</a>
+    <div class="navlinks">
+      <a href="#how-it-works">How it works</a>
+      <a href="#buyers">Who it helps</a>
+      <a href="#women-teams">Women's teams</a>
+      <a href="#faq">FAQ</a>
+      <a href="app.html" class="btn btn-green">Log In</a>
+    </div>
+  </div>
+</nav>
+
 <div class="hero">
   <div class="wrap">
-    <div class="brandrow">
-      <span><strong>CoachOp</strong> Development OS</span>
-      <div class="brandrow-right">
-        <span><strong>Goal Tablet</strong></span>
-        <a href="app.html" class="login-link">Log In</a>
-      </div>
-    </div>
-    <div class="hero-inner">
-      <div class="kicker">NOW SOLD AS A PAIR</div>
-      <h1>
-        <span class="mirror-line">
-          SEE IT. SAY IT. DO IT.
-          <span class="echo" aria-hidden="true">SEE IT. SAY IT. DO IT.</span>
-        </span>
-      </h1>
+    <div>
+      <div class="eyebrow-tag">FOR YOUTH, HIGH SCHOOL, COLLEGE, AND ADULT ATHLETES</div>
+      <h1>TRAIN THE MIND.<br><span class="accent">ELEVATE THE ATHLETE.</span></h1>
       <p class="sub">
-        CoachOp finds where an athlete should focus next. Goal Tablet puts that focus
-        in view &mdash; written down, said out loud to a mirror, and hung on a locker,
-        door, or wall. Two products, one habit.
+        Goal Tablet helps athletes practice mental focus, goal setting, visualization, and
+        positive self-talk &mdash; one small daily habit at a time. CoachOp Development OS runs
+        the same idea in software: stats become a ranked focus queue, so what the athlete
+        writes on the board is always what the coach actually needs worked on.
       </p>
       <div class="hero-ctas">
-        <a href="#interest" class="btn btn-electric">I'm interested &rarr;</a>
-        <a href="#pair" class="btn btn-ghost">See both products</a>
+        <a href="#order" class="btn btn-green">Order Goal Tablet &rarr;</a>
+        <a href="app.html" class="btn btn-outline">Get CoachOp</a>
       </div>
+      <div class="hero-foot-links">
+        <a href="#question">Ask a question</a>
+        <a href="#story">Why I built this &rarr;</a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="images/goal-tablet-baseball-team.webp" alt="A coach and youth baseball teammates gathered around a player writing his monthly goal on a Goal Tablet mounted in the locker room">
     </div>
   </div>
 </div>
 
-<section id="pair">
+<section id="how-it-works">
   <div class="wrap">
     <div class="section-head">
-      <div class="eyebrow">THE BUNDLE</div>
-      <h2>A development platform, and a board that hangs on the locker, door, or wall</h2>
-      <p>
-        CoachOp runs the data side of coaching. Goal Tablet runs the moment right before
-        the athlete takes the field. Bought together, they close the loop between
-        "here's what to work on" and "here's what I'm doing about it right now."
-      </p>
+      <div class="kicker">THE ROUTINE</div>
+      <h2>THREE MOMENTS. ONE REPEATABLE HABIT.</h2>
+      <p class="lead">Make mental fitness as routine as physical training: choose a goal, visualize the action, use positive self-talk, and reflect on what you learned.</p>
     </div>
-
-    <div class="pair">
-      <div class="card">
-        <img class="card-shot" src="images/coachop-focus-queue.webp" alt="CoachOp's Focus Queue screen, showing high-priority, watch-list, and on-track player counts, team-wide focus areas, and a coaching insight callout">
-        <span class="tag tag-coachop">SOFTWARE</span>
-        <h3>CoachOp Development OS</h3>
-        <div class="price">Pricing during pilot &mdash; <span>ask us</span></div>
-        <ul>
-          <li>Roster, stats, and a focus queue that flags what each athlete should work on next</li>
-          <li>Coach cues and parent cues attached to every development plan</li>
-          <li>Video analysis &mdash; upload from a phone, tag it to a player or the whole team</li>
-          <li>Separate coach, parent, and athlete logins, each seeing only what's theirs</li>
-          <li>Runs on any phone or computer &mdash; no extra hardware</li>
-        </ul>
+    <div class="steps">
+      <div class="step">
+        <div class="stepnum">01</div>
+        <h3>WRITE IT</h3>
+        <p>Write one specific action you can control. Look in the mirror, say it out loud, and picture yourself doing it.</p>
       </div>
-      <div class="card">
-        <img class="card-shot card-shot-product" src="images/goal-tablet-blue.webp" alt="A blue Goal Tablet board with a dry-erase mirror, marker, customizable team logo area, and goal fields for today, this week, and this month">
-        <span class="tag tag-goaltablet">HARDWARE</span>
-        <h3>Goal Tablet</h3>
-        <div class="price">$50 <span>per tablet &middot; volume discounts for teams</span></div>
-        <ul>
-          <li>Reusable dry-erase board with a built-in mirror, marker included</li>
-          <li>Athlete writes one controllable action, then says it out loud to the mirror</li>
-          <li>8.5" &times; 15.5", customizable team logo area, made in the USA</li>
-          <li>Works across baseball, softball, basketball, soccer, volleyball, golf, lacrosse</li>
-          <li>No subscription &mdash; ordered by quote, team and club discounts available</li>
-        </ul>
+      <div class="step">
+        <div class="stepnum">02</div>
+        <h3>DO IT</h3>
+        <p>Use your goal as a mental cue during play. If focus drifts or you make a mistake, return to the next action.</p>
+      </div>
+      <div class="step">
+        <div class="stepnum">03</div>
+        <h3>REVIEW IT</h3>
+        <p>Take 60 seconds to identify what worked, what to repeat, and one adjustment.</p>
       </div>
     </div>
-
-    <div class="routine">
-      <div class="routine-head">
-        <div class="eyebrow">THE GOAL TABLET ROUTINE</div>
-        <h2>Write it. Say it. Use it. Review it.</h2>
-        <p>The same four steps CoachOp's coach cues are built to feed straight into.</p>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <div class="num">1</div>
-          <h4>Write</h4>
-          <p>A controllable action, not an outcome &mdash; something the athlete can actually do.</p>
-        </div>
-        <div class="step">
-          <div class="num">2</div>
-          <h4>Say</h4>
-          <p>Out loud, to the built-in mirror: "I will call for the ball every possession."</p>
-        </div>
-        <div class="step">
-          <div class="num">3</div>
-          <h4>Use</h4>
-          <p>As a next-play cue &mdash; the thing to return to after a mistake or a tough inning.</p>
-        </div>
-        <div class="step">
-          <div class="num">4</div>
-          <h4>Review</h4>
-          <p>Did I do it? What worked? What do I repeat or adjust next time?</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="team-photo">
-      <img src="images/goal-tablet-baseball-team.webp" alt="A coach and youth baseball teammates gathered around a player writing his monthly goal on a Goal Tablet mounted in the locker room">
-    </div>
-
-    <div class="quote-block">
-      <blockquote>"It's harder to help athletes choose what to focus on after a mistake, in a close game, or when the scoreboard pulls their attention away. A visible, written goal gives them a cue to return to."</blockquote>
-      <cite>&mdash; goaltablet.com</cite>
-    </div>
-
-    <div class="sports">
-      <span>Baseball</span><span>Softball</span><span>Basketball</span><span>Soccer</span>
-      <span>Volleyball</span><span>Golf</span><span>Lacrosse</span>
+    <div class="routine-note">
+      <strong>CoachOp runs the same pattern automatically.</strong> Roster stats turn into a ranked Focus Queue &mdash; high priority, watch list, on track &mdash; so the board's "My Goal" line matches what the data actually says needs attention.
     </div>
   </div>
 </section>
 
-<section class="form-section" id="interest">
+<section class="section-tint">
   <div class="wrap">
     <div class="section-head">
-      <div class="eyebrow">TELL US YOU'RE IN</div>
-      <h2>Get on the list</h2>
-      <p>
-        Neither product is sold through a checkout on this page &mdash; CoachOp is still in
-        pilot, and Goal Tablet ships by quote. Tell us about your team and we'll follow up.
-      </p>
+      <div class="kicker">EXPERIENCE BEHIND THE ROUTINE</div>
+      <h2>USED WITH ATHLETES ACROSS LEVELS.</h2>
+      <p class="lead">Earlier versions of Goal Tablet have been used with youth sports teams and NCAA Division I athletes. Today's offer brings the same visible goal-setting idea &mdash; and now a software counterpart in CoachOp &mdash; to teams and families.</p>
     </div>
+  </div>
+</section>
 
-    <div class="form-card">
-      <form id="interestForm" novalidate>
-        <div class="form-grid">
-          <div class="field">
-            <label for="f-name">Name *</label>
-            <input type="text" id="f-name" required autocomplete="name">
-          </div>
-          <div class="field">
-            <label for="f-email">Email *</label>
-            <input type="email" id="f-email" required autocomplete="email">
-          </div>
-          <div class="field full">
-            <label>I am a... *</label>
-            <div class="radio-row">
-              <label><input type="radio" name="role" value="coach" checked> Coach</label>
-              <label><input type="radio" name="role" value="parent"> Parent</label>
-              <label><input type="radio" name="role" value="athlete"> Athlete</label>
-              <label><input type="radio" name="role" value="organization"> League / Org</label>
-              <label><input type="radio" name="role" value="other"> Other</label>
-            </div>
-          </div>
-          <div class="field">
-            <label for="f-team">Team / organization</label>
-            <input type="text" id="f-team" autocomplete="organization">
-          </div>
-          <div class="field">
-            <label for="f-size">Roughly how many athletes?</label>
-            <input type="number" id="f-size" min="1" step="1" placeholder="e.g. 12">
-          </div>
-          <div class="field full">
-            <label>Interested in *</label>
-            <div class="radio-row">
-              <label><input type="radio" name="interestedIn" value="both" checked> Both (bundle)</label>
-              <label><input type="radio" name="interestedIn" value="coachop"> CoachOp only</label>
-              <label><input type="radio" name="interestedIn" value="goaltablet"> Goal Tablet only</label>
-            </div>
-          </div>
-          <div class="field full">
-            <label for="f-notes">Anything else? (optional)</label>
-            <textarea id="f-notes" placeholder="Sport, season timing, number of teams, questions..."></textarea>
-          </div>
+<section id="order-math">
+  <div class="wrap">
+    <div class="twocol">
+      <div>
+        <div class="kicker">FOR A TEAM</div>
+        <h2>BUILD CONFIDENT ATHLETES. BUILD STRONGER TEAMS.</h2>
+        <p class="lead">
+          Start with one tablet per athlete. Try the routine for four weeks, at least twice
+          a week, with one five-minute team huddle each week. That schedule is a suggestion,
+          not a purchase commitment.
+        </p>
+        <p class="lead" style="margin-top: 20px;">
+          <strong style="color: var(--ink);">Simple team math:</strong> the standard price is $50
+          per tablet. A 12-athlete team would be $600 before any volume discount, shipping, or
+          applicable tax. Discounts are available for teams and organizations depending on
+          quantity and requested customizations. There is no required subscription.
+        </p>
+      </div>
+      <div class="math-card">
+        <div class="tag">&#9679; A SUGGESTED TEAM START</div>
+        <h3 style="color:#f4f8fc; font-size: 17px;">ONE TABLET, ONE PLAYBOOK, FOUR WEEKS</h3>
+        <ul>
+          <li>One reusable Goal Tablet per athlete</li>
+          <li>Coach playbook and four weekly prompt cards</li>
+          <li>Athlete quick-start and parent guide</li>
+          <li>A four-week routine your team can run together</li>
+        </ul>
+        <div class="math-stats">
+          <div><div class="num">4</div><div class="lbl">SUGGESTED WEEKS</div></div>
+          <div><div class="num">2&times;</div><div class="lbl">PER WEEK</div></div>
+          <div><div class="num">5m</div><div class="lbl">HUDDLE</div></div>
         </div>
-        <div class="submit-row">
-          <button type="submit" id="submitBtn">Count me in</button>
-        </div>
-        <div id="formStatus" role="status"></div>
-        <p class="fine-print">No payment is collected here. We'll reach out by email about pricing and next steps.</p>
-      </form>
-
-      <div class="success-state" id="successState" style="display:none;">
-        <div class="check">&#10003;</div>
-        <h3>You're on the list</h3>
-        <p>Thanks &mdash; we'll follow up by email about CoachOp and Goal Tablet pricing for your team.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section-navy">
+  <div class="wrap">
+    <div class="kicker on-dark">THE PHYSICAL PRODUCT</div>
+    <h2>A SMALL TABLET. A POWERFUL DAILY HABIT.</h2>
+    <p style="max-width: 640px; margin-top: 16px; font-size: 16.5px; line-height: 1.6;">
+      The compact, reusable Goal Tablet brings daily, weekly and monthly goals into one
+      place. Mount it at home or in a locker. The built-in mirror supports visualization,
+      positive self-talk, and reflection.
+    </p>
+    <div class="twocol" style="margin-top: 36px; align-items: start;">
+      <div class="product-demo">
+        <div class="tag">A FILLED-IN EXAMPLE</div>
+        <div class="filled-row"><div class="flbl">MY GOAL</div><div class="fval">Call for the ball every possession.</div></div>
+        <div class="filled-row"><div class="flbl">REVIEW IT</div><div class="fval">Did I speak up? What cue will help me do it on the next play?</div></div>
+      </div>
+      <div>
+        <div class="dims-card">
+          <img src="images/goal-tablet-dimensions-new.webp" alt="White Goal Tablet alongside a dry-erase marker, labeled 8.5 inches wide and 15.5 inches high">
+          <div>
+            <h4 style="color: var(--ink); font-size: 15px;">SEE THE SIZE IN CONTEXT</h4>
+            <div class="dims-stats">
+              <div><div class="num">8.5&Prime;</div><div class="lbl">WIDTH</div></div>
+              <div><div class="num">15.5&Prime;</div><div class="lbl">HEIGHT</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="coachop-software">
+  <div class="wrap">
+    <div class="kicker">THE SOFTWARE SIDE</div>
+    <h2>A FOCUS QUEUE. A RANKED LIST OF WHAT MATTERS.</h2>
+    <p class="lead">
+      CoachOp Development OS tracks roster stats and turns them into a ranked focus list
+      automatically &mdash; high priority, watch list, on track &mdash; plus video analysis and
+      separate coach, parent, and athlete logins. It's the data half of the same routine
+      Goal Tablet makes visible on the wall.
+    </p>
+    <div style="margin-top: 32px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);">
+      <img src="images/coachop-focus-queue.webp" alt="CoachOp's Focus Queue screen, showing high-priority, watch-list, and on-track player counts, team-wide focus areas, and a coaching insight callout">
+    </div>
+    <p style="margin-top: 18px;"><a href="app.html" class="btn-link">Get CoachOp &rarr;</a></p>
+  </div>
+</section>
+
+<section class="section-tint">
+  <div class="wrap">
+    <div class="kicker">WHY THE MIRROR MATTERS</div>
+    <h2>SEE IT. SAY IT. VISUALIZE IT.</h2>
+    <p class="lead">
+      The mirror helps athletes practice positive self-talk and visualization. Look up,
+      say the goal, picture the action you want to take, and prepare to do it. Afterward,
+      use that same moment to reflect.
+    </p>
+    <div class="moments">
+      <div class="moment">
+        <h4>BEFORE</h4>
+        <p>Look in the mirror and say the controllable goal out loud: "I will call for the ball every possession."</p>
+      </div>
+      <div class="moment">
+        <h4>RESET</h4>
+        <p>When focus slips, return to the same short phrase. It gives the athlete a next-play action instead of another thought about the last play.</p>
+      </div>
+      <div class="moment">
+        <h4>AFTER</h4>
+        <p>Return to the mirror and answer: Did I do it? What worked? What will I repeat or adjust next time?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">BUILT FOR DEVELOPMENT</div>
+    <h2>DEVELOP SKILLS THAT GO BEYOND THE GAME.</h2>
+    <p class="lead">Goal Tablet is designed to teach lifelong mental fitness skills through small, intentional actions athletes can choose, notice, and repeat &mdash; CoachOp's Focus Queue surfaces these same categories automatically from game stats.</p>
+    <div class="skills">
+      <div class="skill"><h3>Mental focus</h3><p>Choose where to direct attention and return to the next action.</p></div>
+      <div class="skill"><h3>Goal setting</h3><p>Break a meaningful goal into daily, weekly, and monthly steps.</p></div>
+      <div class="skill"><h3>Visualization</h3><p>Picture yourself performing the action before practice or competition.</p></div>
+      <div class="skill"><h3>Positive self-talk</h3><p>Practice encouraging, constructive language in front of the mirror.</p></div>
+      <div class="skill"><h3>Self-confidence</h3><p>Notice small wins, effort, and progress over time.</p></div>
+      <div class="skill"><h3>Personal accountability</h3><p>Review what you did and decide what to repeat or adjust.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="story" class="section-tint">
+  <div class="wrap founder">
+    <div class="kicker">A NOTE FROM THE FOUNDER</div>
+    <h2>WHY I BUILT THIS</h2>
+    <p>I'm Devin Collins, founder of Brain Fitness Coach in Charlotte, North Carolina. I first developed Goal Tablet for athletic teams because I wanted goals to be something athletes could use during the week, not just something they talked about once.</p>
+    <p>It is easy to tell an athlete to &ldquo;stay focused.&rdquo; It is harder to help them choose what to focus on after a mistake, in a close game, or when the scoreboard pulls their attention away from the next play. A visible, written goal gives them a cue to return to.</p>
+    <p>The routine is simple: write one action you can control, use it during practice or competition, then review what happened. Coaches can reinforce it as a team language. Parents can use the board at home to ask a more useful question than &ldquo;Did you win?&rdquo;</p>
+    <p>Goal Tablet handles the moment right before and right after play. I built CoachOp Development OS to handle everything in between &mdash; roster, stats, and a focus queue that tells a coach who needs what, automatically, instead of from memory. They're built to work the same way: notice something worth working on, make it visible, and come back to it.</p>
+    <p>Earlier versions of Goal Tablet have been used with youth teams and Division I athletes. I'm bringing both ideas forward as practical tools for more athletes, teams, and families.</p>
+    <div class="signoff">Devin Collins &middot; Founder, Brain Fitness Coach</div>
+  </div>
+</section>
+
+<section id="buyers">
+  <div class="wrap">
+    <div class="kicker">ONE TOOL, THREE STARTING POINTS</div>
+    <h2>USE IT WHERE THE ATHLETE NEEDS THE REMINDER.</h2>
+    <div class="starts">
+      <div class="start-card">
+        <h3>COACHES</h3>
+        <p>Give each athlete one controllable cue before practice, a quick reset after mistakes, and a short reflection after play. Running CoachOp, that cue is suggested for you from the Focus Queue instead of from memory.</p>
+        <a href="#order" class="btn-link">Order tablets &rarr;</a>
+      </div>
+      <div class="start-card">
+        <h3>PARENTS</h3>
+        <p>Mount the board at home so your athlete can choose a goal, talk through an experience, and prepare for the next one without a long lecture. Your own CoachOp login shows the same plan the coach set.</p>
+        <a href="#order" class="btn-link">Order tablets &rarr;</a>
+      </div>
+      <div class="start-card">
+        <h3>CLUB AND LEAGUE DIRECTORS</h3>
+        <p>Create a shared language for development across teams. Order in quantity and ask about team or club pricing before invoicing.</p>
+        <a href="#order" class="btn-link">Order tablets &rarr;</a>
+      </div>
+    </div>
+    <p style="margin-top: 28px; font-size: 14.5px; color: var(--ink-soft);">Want to know why I built this? <a href="#story" class="btn-link">Why I built this.</a></p>
+  </div>
+</section>
+
+<section class="section-tint">
+  <div class="wrap">
+    <div class="kicker">FOR PARENTS AND FAMILIES</div>
+    <h2>HELP YOUR CHILD DEVELOP A WINNING MINDSET.</h2>
+    <p class="lead">Build confidence one goal at a time. Make the tablet a natural part of the day and help your child choose a goal, visualize the action, and reflect on their own progress.</p>
+    <div class="parent-grid">
+      <div class="parent-card">
+        <img src="images/father-son-new.webp" alt="Father encouraging his twelve-year-old baseball player as he writes a goal on his tablet at home">
+        <h3>ASK WHAT THEY CAN CONTROL.</h3>
+        <p>Let your child choose the goal. Focus on preparation and effort instead of the final score.</p>
+      </div>
+      <div class="parent-card">
+        <img src="images/mother-daughter-new.webp" alt="Mother helping her ten-year-old soccer player set a confidence goal on her tablet at home">
+        <h3>ENCOURAGE THEIR INNER VOICE.</h3>
+        <p>Use the mirror to practice positive self-talk and picture the next action. Celebrate effort and progress together.</p>
+      </div>
+    </div>
+    <p style="margin-top: 26px;"><a href="#order" class="btn-link">Order for your athlete &rarr;</a></p>
+  </div>
+</section>
+
+<section id="women-teams">
+  <div class="wrap">
+    <div class="twocol">
+      <div>
+        <div class="kicker">FOR GIRLS' AND WOMEN'S TEAMS</div>
+        <h2>CONFIDENCE. BELONGING. A VOICE ON THE TEAM.</h2>
+        <p class="lead">From junior varsity volleyball to collegiate basketball, Goal Tablet helps coaches create a culture of mental preparation, positive self-talk, and personal accountability.</p>
+        <div class="women-stats">
+          <div><h3>CONFIDENCE</h3><p>Build from preparation and repeatable actions rather than a perfect game.</p></div>
+          <div><h3>BELONGING</h3><p>Give the team a shared way to notice effort and support the next play.</p></div>
+          <div><h3>VOICE</h3><p>Let each athlete name her own goal and say what support she needs.</p></div>
+        </div>
+      </div>
+      <div class="women-photo">
+        <img src="images/volleyball-team-new.webp" alt="A volleyball coach and teammates gathered around a player writing her monthly goal on a Goal Tablet in the locker room">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="order" class="section-tint">
+  <div class="wrap">
+    <div class="section-head" style="text-align: left; margin: 0 0 20px;">
+      <div class="kicker">GET STARTED</div>
+      <h2>PUT THE NEXT ACTION IN SIGHT.</h2>
+      <p class="lead">Neither product is sold through a checkout on this page. Goal Tablet ships by quote from goaltablet.com; CoachOp is still in pilot. Tell us about your team either way and we'll follow up.</p>
+    </div>
+
+    <div class="order-grid">
+      <div class="order-card goal">
+        <h3>ORDER GOAL TABLET</h3>
+        <p class="tagline">$50 per tablet, volume discounts for teams. Order directly on goaltablet.com &mdash; no payment is collected there until we confirm pricing, shipping, and tax.</p>
+        <a href="https://goaltablet.com/#order" class="btn btn-green">Order on goaltablet.com &rarr;</a>
+        <img src="images/goal-tablet-blue.webp" alt="A blue Goal Tablet board with a dry-erase mirror, marker, customizable team logo area, and goal fields for today, this week, and this month" style="width: 160px; margin: 30px auto 0; background: #fff; border-radius: 10px; padding: 10px;">
+      </div>
+      <div class="order-card">
+        <h3>GET COACHOP</h3>
+        <p class="tagline">Pricing during pilot &mdash; tell us about your team below and we'll be in touch.</p>
+        <form id="interestForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-name">Name *</label>
+              <input type="text" id="f-name" required autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="f-email">Email *</label>
+              <input type="email" id="f-email" required autocomplete="email">
+            </div>
+            <div class="field full">
+              <label>I am a... *</label>
+              <div class="radio-row">
+                <label><input type="radio" name="role" value="coach" checked> Coach</label>
+                <label><input type="radio" name="role" value="parent"> Parent</label>
+                <label><input type="radio" name="role" value="athlete"> Athlete</label>
+                <label><input type="radio" name="role" value="organization"> League / Org</label>
+                <label><input type="radio" name="role" value="other"> Other</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-team">Team / organization</label>
+              <input type="text" id="f-team" autocomplete="organization">
+            </div>
+            <div class="field">
+              <label for="f-size">Roughly how many athletes?</label>
+              <input type="number" id="f-size" min="1" step="1" placeholder="e.g. 12">
+            </div>
+            <div class="field full">
+              <label>Interested in *</label>
+              <div class="radio-row">
+                <label><input type="radio" name="interestedIn" value="both" checked> Both (bundle)</label>
+                <label><input type="radio" name="interestedIn" value="coachop"> CoachOp only</label>
+                <label><input type="radio" name="interestedIn" value="goaltablet"> Goal Tablet only</label>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="f-notes">Anything else? (optional)</label>
+              <textarea id="f-notes" placeholder="Sport, season timing, number of teams, questions..."></textarea>
+            </div>
+          </div>
+          <button type="submit" id="submitBtn" class="btn btn-green">Count me in</button>
+          <div id="formStatus" role="status"></div>
+          <p class="fine-print">No payment is collected here. We'll reach out by email about pricing and next steps.</p>
+        </form>
+
+        <div class="success-state" id="successState" style="display:none;">
+          <div class="check">&#10003;</div>
+          <h3 style="font-size: 18px;">YOU'RE ON THE LIST</h3>
+          <p class="tagline">Thanks &mdash; we'll follow up by email about CoachOp and Goal Tablet pricing for your team.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="question">
+  <div class="wrap" style="text-align: center;">
+    <div class="kicker" style="text-align:center;">START A CONVERSATION</div>
+    <h2>NOT READY TO ORDER?</h2>
+    <p class="lead" style="margin-left: auto; margin-right: auto;">Ask about your sport, team use, home use, shipping, or a club order &mdash; for either product, we'll follow up by email.</p>
+    <p style="margin-top: 18px;"><a href="mailto:devincollins1@gmail.com" class="btn-link">devincollins1@gmail.com</a></p>
+  </div>
+</section>
+
+<section id="faq" class="section-tint">
+  <div class="wrap">
+    <div class="kicker">QUESTIONS BEFORE ORDERING</div>
+    <h2>STRAIGHT ANSWERS BEFORE YOU START.</h2>
+    <div style="margin-top: 36px;">
+      <details class="faq-item">
+        <summary>Is this a motivational poster or a training program?<span class="plus">+</span></summary>
+        <p>It is a reusable board and a simple routine. The board makes the athlete's chosen action visible; the value comes from repeating Write It, Do It, and Review It.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does Goal Tablet promise better statistics or more wins?<span class="plus">+</span></summary>
+        <p>No. It offers a practical way to choose an action, return to it during play, and reflect afterward. Results vary by athlete and team.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How much coach time does it take?<span class="plus">+</span></summary>
+        <p>The suggested four-week team routine uses about two minutes before and after an activity, plus one five-minute huddle each week. The board also works on its own at home.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which sports can use it?<span class="plus">+</span></summary>
+        <p>Any sport in which athletes can choose a controllable action, use a performance cue, and reflect after play. Examples include baseball, softball, basketball, soccer, volleyball, golf, and lacrosse.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is the mirror for?<span class="plus">+</span></summary>
+        <p>The mirror turns a written goal into a brief, personal routine. The athlete looks at themselves, says the controllable action out loud, uses it as a next-play cue, and returns afterward to review what to repeat or adjust.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How does ordering work?<span class="plus">+</span></summary>
+        <p>The standard price is $50 per tablet. Discounts are available for teams and organizations based on order quantity and requested customizations. Submit the quantity you want on goaltablet.com, and we'll confirm product pricing, shipping, and any applicable tax before sending an invoice. No payment is taken on this website.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is there a subscription or required pilot fee?<span class="plus">+</span></summary>
+        <p>The tablet order has no recurring charge. A four-week team routine is suggested, not a required subscription. CoachOp is free during its pilot; custom coaching, software, and larger team packages are quoted separately.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do I need Goal Tablet to use CoachOp, or vice versa?<span class="plus">+</span></summary>
+        <p>No &mdash; each works on its own. They're sold together because the routine is the same: notice what to work on, make it visible, come back to it. CoachOp does that in software; Goal Tablet does it on the wall.</p>
+      </details>
+    </div>
+    <p style="margin-top: 28px; font-size: 13px; color: var(--ink-soft);">Lifestyle and product concept images are illustrative.</p>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    CoachOp Development OS &times; Goal Tablet &mdash; sold as a pair. <strong>coachop.ai</strong>
+    <div class="navlogo">COACHOP <span>&times;</span> GOAL TABLET</div>
+    <div>A Brain Fitness Coach product &middot; Charlotte, North Carolina</div>
+    <div class="footer-links">
+      <a href="#story">Why I built this</a>
+      <a href="https://goaltablet.com/privacy">Privacy</a>
+      <a href="mailto:devincollins1@gmail.com">Contact</a>
+    </div>
     <div class="patent-notice">Patent Pending</div>
   </div>
 </footer>
